@@ -1,0 +1,1 @@
+"""QR Contact application package."""
