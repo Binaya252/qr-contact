@@ -1,4 +1,4 @@
-# QR Contact — PWA v0.2.0
+# QR Contact — PWA v0.2.1
 
 **Development alpha.** Create a digital card, save live contacts, and remember where you met. This release refactors the previous MVP into an installable, mobile-first Progressive Web App (PWA). It is a working local application, not a deployed or audited production service.
 
@@ -86,7 +86,7 @@ npm run check
 
 Optional browser tests: `python -m pip install playwright`, `python -m playwright install chromium`, then `python tests/browser_smoke.py`. Uses a fresh temporary database and localhost. Browser navigation was blocked by the authoring environment, so this optional test has not been executed successfully there; see `docs/RELEASE.md`.
 
-Git: the separate `.bundle` contains full commit history and release tag. Clone it with `git clone QR-Contact-PWA-v0.2.0.bundle qr-contact-pwa`. The ZIP is a plain source snapshot without `.git`. Create a feature branch (`git switch -c feat/example`), make small commits, run tests and open a pull request after connecting your own remote. No remote has been configured or pushed.
+Git: the separate `.bundle` contains full commit history and release tag. Clone it with `git clone QR-Contact-PWA-v0.2.1.bundle qr-contact-pwa`. The ZIP is a plain source snapshot without `.git`. Create a feature branch (`git switch -c feat/example`), make small commits, run tests and open a pull request after connecting your own remote. No remote has been configured or pushed.
 
 ## Runtime configuration
 
@@ -102,3 +102,7 @@ Git: the separate `.bundle` contains full commit history and release tag. Clone 
 ## Before any public beta
 
 Production HTTP server/hosting, HTTPS, PostgreSQL migration, rate limiting at ingress and account level, email verification/password recovery, operational monitoring, backup/restore drills, dependency scanning, security and privacy review, accessibility/device testing and data retention policies are required. See [security](docs/SECURITY.md), [architecture](docs/ARCHITECTURE.md), [API](docs/API.md) and [roadmap](docs/ROADMAP.md).
+
+## Preflight quality gate
+
+See [docs/PREFLIGHT.md](docs/PREFLIGHT.md) for the interim quality rubric, evidence and unresolved release gates. v0.2.1 passes local API and frontend regression tests; external Preflight, visual/browser, accessibility, production security and performance checks are not yet certified.
