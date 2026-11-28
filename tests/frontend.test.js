@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {E,card,shared,field} from '../frontend/components/ui.js';
+import {workspace} from '../frontend/views/workspace.js';
+const sample={profile:{name:'Alex Morgan',job:'Manager',company:'Studio',phone:'secret',published:true,shared:['name','job','company'],color:'#174b45',accent:'#d4f4a3',layout:'classic'},contacts:[{id:1,details:{name:'Jordan Lee',job:'Director'},tag:'Partner',live:true}],events:[{id:2,name:'Sydney meetup',day:'2026-11-28',location:'Sydney',notes:'Event'}],meetings:[{id:3,cid:1,eid:2,day:'2026-11-28',location:'Barangaroo',notes:'Discussed partnership'}]};
+test('card preview respects shared fields',()=>{assert.equal(shared(sample.profile).phone,undefined);assert.ok(!card(shared(sample.profile)).includes('secret'));assert.match(card(shared(sample.profile)),/Alex Morgan/);});
+test('escaping untrusted profile and form content',()=>{assert.equal(E('<script>'), '&lt;script&gt;');assert.ok(!card({name:'<img src=x onerror=alert(1)>',color:'red;bad'}).includes('<img'));assert.match(field('name','Name','" onfocus="evil'),/&quot;/);});
+test('workspace renders each view with no browser dependencies',()=>{let w=workspace(sample);for(const name of ['home','studio','contacts','events','meetings'])assert.ok(w[name]().length>100);assert.match(w.home(),/Hello, Alex/);assert.match(w.events(),/Sydney meetup/);});
+test('search includes meeting location, event title and private notes',()=>{for(const q of ['Barangaroo','Sydney meetup','partnership','director'])assert.match(workspace(sample,q).filtered(),/Jordan Lee/);assert.match(workspace(sample,'not found').filtered(),/No matching contacts/);});
+test('service worker bypasses API and mutating requests',async()=>{const fs=await import('node:fs/promises');const sw=await fs.readFile(new URL('../frontend/sw.js',import.meta.url),'utf8');assert.match(sw,/req.method!==\x27GET\x27/);assert.match(sw,/url.pathname.startsWith\(\x27\/api\/\x27\)/);});

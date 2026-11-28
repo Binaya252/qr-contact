@@ -1,0 +1,2 @@
+import {E,F} from './primitives.js';
+export const field=(k,l,v='',type='text',req=false)=>`<label class="field ${['bio','notes'].includes(k)?'full':''}">${E(l)}${['bio','notes'].includes(k)?`<textarea name="${k}" maxlength="500">${E(v)}</textarea>`:`<input name="${k}" type="${type}" value="${E(v)}" maxlength="500" ${req?'required':''}>`}</label>`;export const fields=p=>F.map(([k,l])=>field(k,l,p[k],k==='email'?'email':k==='website'?'url':k==='phone'?'tel':'text',k==='name')).join('');

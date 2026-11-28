@@ -1,0 +1,5 @@
+export const F=[['name','Full name'],['job','Job title'],['company','Company'],['email','Email'],['phone','Phone'],['website','Website'],['location','Location'],['bio','About']];
+export const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));export const ini=s=>String(s||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();export const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);export const fmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}):'';
+export const brand=()=>'<div class="brand"><div class="logo">⌗</div><div>qr<span style="color:#5c806a">contact</span><div class="subbrand">Your network, connected</div></div></div>';
+export const B=(label,a,cls='',data='')=>`<button type="button" class="${cls}" data-act="${a}" ${data}>${label}</button>`;
+export const head=(t,d,a='')=>`<div class="top"><div><div class="eyebrow">Your workspace</div><h1>${E(t)}</h1><p class="muted">${E(d)}</p></div>${a}</div>`;

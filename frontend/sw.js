@@ -1,6 +1,6 @@
 // Update the cache name when any shell asset changes. Never cache account or card API responses.
 const CACHE='qr-contact-shell-v0.2.0';
-const SHELL=['/','/offline.html','/app.js','/api.js','/pwa.js','/style.css','/components/ui.js','/views/workspace.js','/manifest.webmanifest','/assets/icon-192.png','/assets/icon-512.png','/assets/maskable-512.png'];
+const SHELL=['/','/offline.html','/app.js','/api.js','/pwa.js','/style.css','/components/ui.js','/views/workspace.js','/components/contact-row.js','/components/digital-card.js','/components/forms.js','/components/primitives.js','/views/card-studio.js','/views/contacts.js','/views/events.js','/views/meetings.js','/views/overview.js','/views/timeline.js','/manifest.webmanifest','/assets/icon-192.png','/assets/icon-512.png','/assets/maskable-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('qr-contact-shell-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
 self.addEventListener('message',event=>{if(event.data==='SKIP_WAITING')self.skipWaiting();});

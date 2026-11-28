@@ -1,0 +1,3 @@
+import {E,F,ini} from './primitives.js';
+export const contactRow=c=>`<div class="listrow"><div class="avatar">${E(ini(c.details.name))}</div><div class="grow"><button class="linkbtn" data-act="detail" data-id="${c.id}">${E(c.details.name)}</button><div class="muted" style="font-size:12px;margin-top:4px">${E([c.details.job,c.details.company].filter(Boolean).join(' · ')||'Saved contact')}</div></div>${c.live?'<span class="tag live">● Live</span>':c.linked?'<span class="tag mutedtag">Private</span>':''}${c.tag?`<span class="tag mutedtag">${E(c.tag)}</span>`:''}</div>`;
+export const details=d=>`<div class="publicdetails">${F.filter(([k])=>k!=='name'&&d[k]).map(([k,l])=>`<div><small>${E(l)}</small><div>${E(d[k])}</div></div>`).join('')}</div>`;

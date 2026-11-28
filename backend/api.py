@@ -23,6 +23,8 @@ class Handler(BaseHTTPRequestHandler):
    r=c.execute('SELECT uid FROM sessions WHERE token=? AND expires>?',(session_digest(token),datetime.datetime.now(datetime.timezone.utc).isoformat())).fetchone(); return r['uid'] if r else None
   except (KeyError,ValueError): return None
  def login(self,c,uid):
+  old=SimpleCookie(self.headers.get('Cookie','')).get('qr_session')
+  if old: c.execute('DELETE FROM sessions WHERE token=?',(session_digest(old.value),))
   token=secrets.token_urlsafe(32); expiry=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(days=7)).isoformat(); c.execute('DELETE FROM sessions WHERE expires<=?',(datetime.datetime.now(datetime.timezone.utc).isoformat(),)); c.execute('INSERT INTO sessions VALUES(?,?,?)',(session_digest(token),uid,expiry)); c.commit(); self.send({'ok':True},headers={'Set-Cookie':session_cookie(token)})
  def get_data(self,c,uid):
   user=c.execute('SELECT * FROM users WHERE id=?',(uid,)).fetchone(); contacts=[]
@@ -65,7 +67,7 @@ class Handler(BaseHTTPRequestHandler):
   try:
    if self.headers.get('Content-Type','').split(';')[0]!='application/json': return self.err('JSON required',415)
    origin=self.headers.get('Origin'); host=self.headers.get('Host')
-   if self.headers.get('X-QR-Request')!='1' or (origin and origin not in (PUBLIC_URL, 'http://'+str(host), 'https://'+str(host))): return self.err('Cross-origin request rejected',403)
+   if self.headers.get('X-QR-Request')!='1' or (origin and origin != PUBLIC_URL): return self.err('Cross-origin request rejected',403)
    length=int(self.headers.get('Content-Length','0'))
    if length<1 or length>100000: return self.err('Request too large',413)
    d=json.loads(self.rfile.read(length)); path=urlparse(self.path).path
@@ -91,9 +93,10 @@ class Handler(BaseHTTPRequestHandler):
      co=SimpleCookie(self.headers.get('Cookie','')); c.execute('DELETE FROM sessions WHERE token=?',(session_digest(co['qr_session'].value),)); c.commit(); return self.send({'ok':True},headers={'Set-Cookie':session_cookie('',0)})
     if path=='/api/v1/profile':
      p=tidy(d,FIELDS); p['name']=p['name'][:120]
-     if p['website'] and urlparse(p['website']).scheme not in ('http','https'): return self.err('Website must use HTTP or HTTPS.')
+     if p['website'] and (urlparse(p['website']).scheme not in ('http','https') or not urlparse(p['website']).hostname): return self.err('Website must use HTTP or HTTPS.')
      if not p['name']: return self.err('Name is required.')
      for k in ['color','accent']: p[k]=d.get(k) if re.fullmatch(r'#[0-9a-fA-F]{6}',str(d.get(k,''))) else DEFAULT[k]
+     if not isinstance(d.get('shared',[]),list) or any(not isinstance(k,str) for k in d.get('shared',[])): return self.err('Sharing fields must be a list.')
      p['layout']=d.get('layout') if d.get('layout') in ['classic','minimal','bold'] else 'classic'; p['shared']=[k for k in FIELDS if k=='name' or k in d.get('shared',[])]; p['published']=d.get('published') is True
      c.execute('UPDATE users SET profile=? WHERE id=?',(json.dumps(p),uid))
     elif path=='/api/v1/contact':
@@ -137,7 +140,8 @@ class Handler(BaseHTTPRequestHandler):
      if not hmac.compare_digest(u['hash'],pw(str(d.get('password',''))[:256],u['salt'])): return self.err('Incorrect password.',403)
      c.execute('DELETE FROM meetings WHERE uid=?',(uid,))
      c.execute('DELETE FROM events WHERE uid=?',(uid,))
-     c.execute('DELETE FROM contacts WHERE uid=? OR linked=?',(uid,uid))
+     c.execute('DELETE FROM contacts WHERE uid=?',(uid,))
+     c.execute('UPDATE contacts SET linked=NULL,details=? WHERE linked=?',(json.dumps({'name':'Deleted profile'}),uid))
      c.execute('DELETE FROM sessions WHERE uid=?',(uid,))
      c.execute('DELETE FROM users WHERE id=?',(uid,)); c.commit()
      return self.send({'ok':True},headers={'Set-Cookie':session_cookie('',0)})
@@ -148,4 +152,4 @@ class Handler(BaseHTTPRequestHandler):
     else: return self.err('Not found',404)
     c.commit(); self.send(self.get_data(c,uid))
   except (ValueError,TypeError,KeyError,json.JSONDecodeError): self.err('Invalid request.')
-  except sqlite3.Error as e: print(e); self.err('Database error',500)
+  except sqlite3.Error: self.err('Database error',500)
