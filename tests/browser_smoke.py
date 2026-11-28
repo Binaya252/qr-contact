@@ -22,6 +22,12 @@ with tempfile.TemporaryDirectory() as tmp:
             page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
             page.goto(url);page.get_by_role('button',name='Enter Alex’s demo').click()
             expect(page.get_by_role('heading',name='Hello, Alex.')).to_be_visible()
+            for width in [320,390,768,1440]:
+                page.set_viewport_size({'width':width,'height':844})
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Horizontal overflow at {width}px'
+                nav=page.locator('.mobilebar' if width<=650 else '.nav')
+                expect(nav.locator('[aria-current=page]')).to_have_text('⌂Overview')
+            page.set_viewport_size({'width':390,'height':844})
             page.locator('.mobilebar [data-nav=contacts]').click();expect(page.get_by_text('Jordan Lee',exact=True)).to_be_visible()
             page.get_by_role('button',name='＋ Add contact').click();page.locator('#editform [name=name]').fill('Browser test');page.get_by_role('button',name='Save contact').click();expect(page.get_by_text('Browser test',exact=True)).to_be_visible()
             page.locator('.mobilebar [data-nav=card]').click();page.locator('#profileform [name=job]').fill('Test director');page.get_by_role('button',name='Save changes').click();expect(page.locator('#preview')).to_contain_text('Test director')

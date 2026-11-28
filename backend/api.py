@@ -38,7 +38,7 @@ class Handler(BaseHTTPRequestHandler):
   return {'profile':json.loads(user['profile']),'token':user['token'],'shareUrl':PUBLIC_URL+'/p/'+user['token'],'contacts':contacts,'events':[dict(r) for r in c.execute('SELECT * FROM events WHERE uid=? ORDER BY day DESC,id DESC',(uid,))],'meetings':[dict(r) for r in c.execute('SELECT * FROM meetings WHERE uid=? ORDER BY day DESC,id DESC',(uid,))]}
  def do_GET(self):
   path=urlparse(self.path).path
-  if path=='/api/v1/health': return self.send({'status':'ok','version':'0.2.0'})
+  if path=='/api/v1/health': return self.send({'status':'ok','version':'0.2.1'})
   if path=='/api/v1/config': return self.send({'demo':DEMO})
   if path=='/' or re.fullmatch(r'/p/[\w-]+',path):
    return self.send((ROOT/'frontend/index.html').read_bytes(),typ='text/html; charset=utf-8')

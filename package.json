@@ -1,1 +1,13 @@
-{"name":"qr-contact-pwa","version":"0.2.0","private":true,"type":"module","scripts":{"test":"node --test tests/frontend.test.js","check":"node --check frontend/app.js && node --check frontend/sw.js"},"engines":{"node":">=20"}}
+{
+  "name": "qr-contact-pwa",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/frontend.test.js",
+    "check": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
