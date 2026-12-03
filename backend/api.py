@@ -3,7 +3,7 @@ from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse
 from http.cookies import SimpleCookie
 import qrcode
-from backend.config import ROOT, PUBLIC_URL, DEMO
+from backend.config import ROOT, PUBLIC_URL, DEMO, REACT_BUILD
 from backend.database import db, create_user
 from backend.profiles import FIELDS, DEFAULT, public, tidy, vcard
 from backend.security import pw, session_digest, session_cookie, allow_auth
@@ -38,11 +38,19 @@ class Handler(BaseHTTPRequestHandler):
   return {'profile':json.loads(user['profile']),'token':user['token'],'shareUrl':PUBLIC_URL+'/p/'+user['token'],'contacts':contacts,'events':[dict(r) for r in c.execute('SELECT * FROM events WHERE uid=? ORDER BY day DESC,id DESC',(uid,))],'meetings':[dict(r) for r in c.execute('SELECT * FROM meetings WHERE uid=? ORDER BY day DESC,id DESC',(uid,))]}
  def do_GET(self):
   path=urlparse(self.path).path
-  if path=='/api/v1/health': return self.send({'status':'ok','version':'0.2.1'})
+  if path=='/api/v1/health': return self.send({'status':'ok','version':'0.3.0-alpha.1'})
   if path=='/api/v1/config': return self.send({'demo':DEMO})
-  if path=='/' or re.fullmatch(r'/p/[\w-]+',path):
-   return self.send((ROOT/'frontend/index.html').read_bytes(),typ='text/html; charset=utf-8')
-  if path in ['/sw.js','/manifest.webmanifest','/offline.html'] or re.fullmatch(r'/(?:assets|components|views)/[\w.-]+',path) or path in ['/app.js','/api.js','/pwa.js','/style.css']:
+  if REACT_BUILD:
+   if path in ['/', '/index.html'] or re.fullmatch(r'/p/[\w-]+/?',path):
+    return self.send((ROOT/'frontend/dist/index.html').read_bytes(),typ='text/html; charset=utf-8')
+   if path in ['/sw.js','/manifest.webmanifest','/offline.html'] or re.fullmatch(r'/assets/[\w.-]+',path):
+    file=ROOT/'frontend/dist'/path[1:]
+    if not file.is_file(): return self.err('Not found',404)
+    typ={'.js':'text/javascript','.webmanifest':'application/manifest+json','.css':'text/css','.html':'text/html'}.get(file.suffix,mimetypes.guess_type(path)[0] or 'application/octet-stream')
+    return self.send(file.read_bytes(),typ=typ)
+  if not REACT_BUILD and (path=='/' or re.fullmatch(r'/p/[\w-]+',path)):
+   return self.send((ROOT/'frontend/legacy.html').read_bytes(),typ='text/html; charset=utf-8')
+  if not REACT_BUILD and (path in ['/sw.js','/manifest.webmanifest','/offline.html'] or re.fullmatch(r'/(?:assets|components|views)/[\w.-]+',path) or path in ['/app.js','/api.js','/pwa.js','/style.css']):
    file=ROOT/'frontend'/path[1:]
    if file.is_file():
     typ={'.js':'text/javascript','.webmanifest':'application/manifest+json','.css':'text/css','.html':'text/html'}.get(file.suffix,mimetypes.guess_type(path)[0] or 'application/octet-stream')

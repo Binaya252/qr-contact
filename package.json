@@ -1,13 +1,14 @@
 {
   "name": "qr-contact-pwa",
-  "version": "0.2.1",
+  "version": "0.3.0-alpha.1",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test tests/frontend.test.js",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "test:react-model": "node --experimental-strip-types --test tests/react-model.test.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12.0"
   }
 }

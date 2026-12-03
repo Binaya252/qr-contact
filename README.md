@@ -1,108 +1,79 @@
-# QR Contact — PWA v0.2.1
+# QR Contact — React PWA v0.3.0-alpha.1
 
-**Development alpha.** Create a digital card, save live contacts, and remember where you met. This release refactors the previous MVP into an installable, mobile-first Progressive Web App (PWA). It is a working local application, not a deployed or audited production service.
+Clean onboarding package: React + TypeScript + Vite frontend, existing Python REST API and SQLite development database. This alpha is intended for local evaluation. No previous local version is needed.
 
-## Start in five minutes
+**Verification:** npm registry access was blocked during preparation. The new TS/TSX source passed syntax transpilation, React model tests and backend integration tests; the actual dependency install, TypeScript typecheck, Vite build, browser smoke, device install and actual Preflight tool approval remain release gates. No npm lockfile exists until first successful `npm install`. Do not publish an unverified alpha or expose the development server publicly.
 
-Requirements: Python 3.11+ (tested on 3.13), modern browser; Node.js 20+ only for frontend development/tests. There is no npm build step or frontend dependency install.
+## Windows setup (Command Prompt in VS Code)
 
-```bash
+Install Git for Windows, Node.js 22 LTS (22.12 or later; use newest patch of 22), Python 3.13 and VS Code. Close and reopen VS Code. Verify `git --version`, `node --version`, `npm --version`, `python --version`. Use Command Prompt, not PowerShell. In VS Code open the repository folder (contains this README and `server.py`).
+
+Run from the repository root:
+
+```cmd
 python -m venv .venv
-# macOS / Linux
-source .venv/bin/activate
-# Windows PowerShell alternative: .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python server.py
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+npm install --prefix frontend
+npm run build --prefix frontend
 ```
 
-Open **http://127.0.0.1:8000**. Create an account; new cards are private by default. The default database is `data/contacts.sqlite3`; migrations run at startup. Stop the server with Ctrl+C. Do not expose this server to the public internet.
+Or run `setup.cmd` which installs dependencies, runs the backend and React model tests, and builds the frontend. If a command fails, stop and inspect its error. No `npm init`, `npm create vite`, new project scaffolding or Python activation required.
 
-### Optional sample workspace
+Start two Command Prompt terminals, both in the repository root:
 
-Use a separate development database so real registrations are never mixed with sample data. On macOS/Linux:
+Terminal 1: `start-backend.cmd` (API on 127.0.0.1:8000)
 
-```bash
-QR_DEMO=1 QR_DB=data/demo.sqlite3 python server.py
-```
+Terminal 2: `start-frontend.cmd` (Vite on 127.0.0.1:5173)
 
-On PowerShell:
+Open http://127.0.0.1:5173 in Chrome/Edge. The Vite proxy forwards `/api` requests to Python; the backend's canonical origin matches port 5173 for CSRF and QR generation. Use 127.0.0.1, not localhost or another port. Register your own test account. Card sharing requires publishing the card. QR codes generated locally are not accessible on another phone.
 
-```powershell
-$env:QR_DEMO='1'; $env:QR_DB='data/demo.sqlite3'; python server.py
-```
+The scripts set local-only configuration. Do not use them for cloud deployment. For manual start of the backend in CMD, `set "QR_PUBLIC_URL=http://127.0.0.1:5173"` then `.venv\Scripts\python.exe server.py`; use `npm run dev --prefix frontend` in a second terminal.
 
-Demo mode is disabled by default. Use fictional Alex and Jordan profiles only. Alex: `demo@qrcontact.test`; Jordan: `jordan@qrcontact.test`; password for both: `Demo1234!`. Demo seeding happens only on an empty database. Never enable demo mode on an internet-facing environment; a seeded database remains seeded even if the flag is later switched off.
+SQLite automatically creates `data/contacts.sqlite3`. It contains private test account data; never commit it. Use fictional test data. The built and dev modes share this local DB. To enable demo accounts use a separate `QR_DB` and `QR_DEMO=1` in a manually configured local server, not in public staging.
 
-### Install the PWA
+## Tests and PWA installation
 
-- Chrome/Edge desktop or Android: use the **Install app** prompt if offered, or the browser's install menu.
-- iOS: open the HTTPS-hosted application in Safari, tap Share, then Add to Home Screen.
-- Service workers require HTTPS or a browser-recognized loopback origin. Plain HTTP on a LAN IP does not provide the full PWA experience. QR links must resolve to a server reachable by the recipient, so the default localhost QR is for same-device testing only.
-- Offline: the service worker caches application assets only. Offline navigation shows a dedicated reconnect screen. Existing open tabs may still display information already loaded in memory; API requests fail clearly. No account data, public card responses, QR images or writes are cached/queued. Reconnect to read or change records.
+From root:
 
-## Core workflows
-
-1. Register, open My card, edit identity and design, choose shared fields and publish.
-2. Share the actual QR code, URL or phone contact file; the public card requires no account. Native sharing is available where the browser supports it.
-3. Sign in as another user and save the public card as a live contact (or paste its link under Contacts). The connection is one-way and follows fields published by the profile owner. The owner's updated job, phone, website etc. appear on refresh; notes remain private. A downloaded vCard is a snapshot, not a live sync.
-4. Add manual contacts, private tags, events, meeting dates/locations and private notes. Search across people, companies, event names and notes. Events are private groups, not ticketing or public event spaces.
-5. In Settings, export your data, rotate a public link, or confirm account deletion using your password. Rotating the link invalidates old QR codes but retains existing linked contacts. Deletion removes the account's own data and shared profile; other users' independent private meeting history is retained under a `Deleted profile` placeholder.
-
-## Source layout
-
-```
-qr-contact-pwa/
-  frontend/
-    components/      reusable cards, fields, contact rows, primitives
-    views/           overview, card studio, contacts, events, meetings, timeline
-    assets/          PWA icons
-    app.js           controller, UI state, dialogs and actions
-    api.js           same-origin API client
-    pwa.js           installation and update lifecycle
-    sw.js            versioned static-only service worker
-    manifest.webmanifest
-    index.html / offline.html / style.css
-  backend/
-    config.py        runtime configuration
-    database.py      connection lifecycle, migration runner, optional demo data
-    profiles.py      profile filtering, vCard serialization
-    security.py      hashing, cookie policy, bounded rate limiter
-    api.py           HTTP routing and owner-scoped business operations
-    migrations/      ordered SQL migrations
-  tests/             HTTP integration, JS component and optional browser smoke
-  docs/              API, architecture, security, product roadmap
-  .github/workflows/ automated checks on push and pull request
-  server.py          local development entrypoint
-```
-
-## Test and contribute
-
-```bash
-python -m pip install -r requirements-dev.txt
-python -m pytest -q
+```cmd
+.venv\Scripts\python.exe -m pytest -q
 npm test
-npm run check
+npm run test:react-model
+npm run build --prefix frontend
+.venv\Scripts\python.exe -m pip install playwright
+.venv\Scripts\python.exe -m playwright install chromium
+.venv\Scripts\python.exe tests\react_smoke.py
 ```
 
-Optional browser tests: `python -m pip install playwright`, `python -m playwright install chromium`, then `python tests/browser_smoke.py`. Uses a fresh temporary database and localhost. Browser navigation was blocked by the authoring environment, so this optional test has not been executed successfully there; see `docs/RELEASE.md`.
+`npm test` runs retained baseline JS tests, not React component/browser tests. The model tests exercise new TS logic. `react_smoke.py` starts an isolated server against a temporary demo database. It needs the frontend build. For manual install/offline testing, stop both dev processes (Ctrl+C), then run `start-built.cmd` and open http://127.0.0.1:8000. Production build includes a generated service worker; dev server deliberately does not register one. Check manifest, service worker and Lighthouse in Chrome DevTools. Private API responses are not cached by the service worker. Offline navigation displays a reconnect screen; no offline private contact edits.
 
-Git: the separate `.bundle` contains full commit history and release tag. Clone it with `git clone QR-Contact-PWA-v0.2.1.bundle qr-contact-pwa`. The ZIP is a plain source snapshot without `.git`. Create a feature branch (`git switch -c feat/example`), make small commits, run tests and open a pull request after connecting your own remote. No remote has been configured or pushed.
+## Code organization
 
-## Runtime configuration
+- `frontend/src/` React application (`components`, `features`, `lib`, styles).
+- `frontend/public/` manifest, app icons and offline fallback.
+- `frontend/scripts/` static-only service worker build generator.
+- `backend/` retained API, migrations, database, authentication and security.
+- `tests/` API and legacy frontend tests, React model tests, browser smoke.
+- `docs/` architecture, security, API and Preflight criteria; older docs refer to retained baseline and are not the setup instructions for this alpha.
+- `.github/workflows/ci.yml` CI builds and runs tests on GitHub.
+- `frontend/legacy.html` and previous JS modules are retained for baseline regression tests only. Use React via Vite or explicit built mode, not the raw legacy backend page.
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `QR_HOST` | `127.0.0.1` | Bind address (local development only) |
-| `PORT` | `8000` | Local listening port |
-| `QR_PUBLIC_URL` | `http://127.0.0.1:<PORT>` | Canonical public origin used for QR links and origin validation |
-| `QR_DB` | `data/contacts.sqlite3` | SQLite file path |
-| `QR_DEMO` | `0` | Explicit local demo seeding |
-| `QR_SECURE_COOKIE` | Auto for HTTPS | Adds Secure cookie attribute; requires HTTPS |
+## GitHub
 
-## Before any public beta
+If cloned from the supplied bundle, the history and release tag are included. `git status`, `git log --oneline -5`. Create a new **empty private** GitHub repository named `qr-contact`. Do not initialize README, .gitignore or license. Replace `YOUR_USERNAME`:
 
-Production HTTP server/hosting, HTTPS, PostgreSQL migration, rate limiting at ingress and account level, email verification/password recovery, operational monitoring, backup/restore drills, dependency scanning, security and privacy review, accessibility/device testing and data retention policies are required. See [security](docs/SECURITY.md), [architecture](docs/ARCHITECTURE.md), [API](docs/API.md) and [roadmap](docs/ROADMAP.md).
+```cmd
+git remote set-url origin https://github.com/YOUR_USERNAME/qr-contact.git
+git config user.name "Your Name"
+git config user.email "your-email@example.com"
+git add frontend/package-lock.json
+git commit -m "build: lock React frontend dependencies"
+git push -u origin main
+git push origin --tags
+```
 
-## Preflight quality gate
+If using the ZIP (without .git), initialize Git with `git init -b main`, configure your identity, `git add .`, `git commit -m "chore: initialize QR Contact React alpha"`, then `git remote add origin https://github.com/YOUR_USERNAME/qr-contact.git`. Do not add database, node_modules, build or .venv. Inspect `git status` before committing. After lockfile creation, use `npm ci --prefix frontend` for repeatable installations and update CI accordingly.
 
-See [docs/PREFLIGHT.md](docs/PREFLIGHT.md) for the interim quality rubric, evidence and unresolved release gates. v0.2.1 passes local API and frontend regression tests; external Preflight, visual/browser, accessibility, production security and performance checks are not yet certified.
+## Cloud hosting: not yet ready
+
+Keep local while validating. Next release: FastAPI + SQLAlchemy + Alembic + PostgreSQL; migrate SQL, add production authentication and deployment configuration; then Supabase Sydney database, managed HTTPS application hosting and isolated staging. Current `server.py` is a development server; do not expose it directly. No cloud credentials or accounts are required now. See `docs/SECURITY.md` and `docs/PREFLIGHT.md` for release gates. The actual Preflight rubric was not available; its approval remains pending.
