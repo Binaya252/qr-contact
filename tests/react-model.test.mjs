@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readable,contrast,shared,searchContacts,tokenFrom} from '../frontend/src/lib/model.ts';
+test('React card text contrast is at least 4.5:1 for sampled RGB colours',()=>{for(let i=0;i<4096;i++){const hex='#'+(i*4093).toString(16).padStart(6,'0');assert(contrast(hex,readable(hex))>=4.5)}});
+test('React sharing removes unselected profile fields',()=>{const p=shared({name:'Alex',email:'private@example.test',job:'Architect',shared:['name','job'],published:true,color:'#ffffff',accent:'#000000',layout:'classic'});assert.equal(p.job,'Architect');assert.equal(p.email,undefined);assert.equal(p.name,'Alex')});
+test('React search matches event, location, notes, and tags',()=>{const s={contacts:[{id:1,details:{name:'Alex',job:'Designer'},tag:'Supplier'},{id:2,details:{name:'Jordan'},tag:''}],events:[{id:3,name:'Sydney Expo'}],meetings:[{id:4,cid:1,eid:3,location:'ICC Sydney',notes:'Furniture',day:'2026-12-03'}]};for(const q of ['designer','supplier','sydney expo','icc sydney','furniture'])assert.deepEqual(searchContacts(s,q).map(c=>c.id),[1]);assert.equal(searchContacts(s,'missing').length,0)});
+test('React connection parser accepts only valid URL paths or tokens',()=>{assert.equal(tokenFrom('https://example.test/p/aBc_123'),'aBc_123');assert.equal(tokenFrom('aBc_123'),'aBc_123');for(const v of ['javascript:alert(1)','https://example.test/wrong/abc','hello world'])assert.throws(()=>tokenFrom(v))});

@@ -42,3 +42,6 @@ The owner's separate Preflight app/rubric was not available to this project. The
 ## Design changes in this patch
 
 Retained the existing brand palette, removed decorative card ornament/shadow, strengthened typographic hierarchy and muted colour, added clear empty-state actions, mobile touch targets, wrapping, focus handling, reduced-motion styles and login progress. The digital-card designer computes black/white foreground contrast; minimal cards fall back to dark text if the selected colour is too light. Real visual/browser verification remains necessary.
+
+## React alpha migration gate (v0.3.0-alpha.1)
+Use `npm run test:react-model`, `npm run build --prefix frontend` and `python tests/react_smoke.py` (after installing Playwright and Chromium). Review the actual built React UI on 320, 390, 768 and 1440 px widths. Audit public card, auth, workspace, card studio, contact/event dialogs, keyboard and screen-reader flow. Check that service-worker caches contain no private API responses, and that offline navigation and update installation work. Obtain the actual Preflight assessment after restricted staging is available; no pass or score is claimed for this alpha. Dependency installation, typecheck and full browser/device validation are blocked in the preparation environment. Do not release publicly until the remaining gates pass.

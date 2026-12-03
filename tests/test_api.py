@@ -87,3 +87,15 @@ def test_rate_limit(app):
     a,_,_=app
     for _ in range(15): assert a.post('login',{'email':'unknown@test.com','password':'wrong'})[0]==401
     assert a.post('login',{'email':'unknown@test.com','password':'wrong'})[0]==429
+
+def test_react_build_static_routes(app,tmp_path,monkeypatch):
+    a,_,_=app;dist=tmp_path/'frontend'/'dist';(dist/'assets').mkdir(parents=True)
+    (dist/'index.html').write_text('<div id="root">React test fixture</div>')
+    (dist/'sw.js').write_text('/* test fixture */')
+    (dist/'assets'/'index-test.js').write_text('/* test fixture */')
+    monkeypatch.setattr(api,'ROOT',tmp_path);monkeypatch.setattr(api,'REACT_BUILD',True)
+    assert a.call('/')[0]==200 and a.call('/index.html')[0]==200
+    assert a.call('/p/sample-token')[2]==b'<div id="root">React test fixture</div>'
+    assert a.call('/sw.js')[0]==200 and a.call('/assets/index-test.js')[0]==200
+    assert a.call('/assets/missing.js')[0]==404 and a.call('/backend/config.py')[0]==404
+    assert a.get('state')[0]==401

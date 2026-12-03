@@ -8,3 +8,6 @@ data/
 playwright-report/
 
 cookies.txt
+node_modules/
+frontend/dist/
+*.local
